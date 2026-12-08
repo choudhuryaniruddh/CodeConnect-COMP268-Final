@@ -14,7 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<WideWorldContext>(options => options.UseSqlServer("WWIConString"));
+// Read the actual connection string from appsettings.json.
+builder.Services.AddDbContext<WideWorldContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("WWIConString")));
 
 //register dependency injection
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -23,6 +25,9 @@ builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
 builder.Services.AddScoped<IStockMovementRepository, StockMovementRepository>();
 builder.Services.AddScoped<IStockItemRepository, StockItemRepository>();
 builder.Services.AddScoped<IPersonRepository, PersonRepository>();
+
+builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
@@ -36,6 +41,17 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Allow our local Angular website to request API data.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
 app.UseSwagger();
@@ -48,6 +64,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("AngularFrontend");
 
 app.UseAuthorization();
 
@@ -63,10 +81,9 @@ app.MapGet("/dbtest", async (WideWorldContext db) =>
         return Results.Ok(new { Database = "Connected" });
     }
     catch (Exception ex)
-    { 
+    {
         return Results.Problem("Database connection failed: " + ex.Message);
     }
 });
 
 app.Run();
-

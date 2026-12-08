@@ -1,26 +1,69 @@
-name: CI Build - WWI-API
+name: CI Build - CodeConnect
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main", "feature/**"]
   pull_request:
-    branches: [ "main" ]
-    #Operations TO-DO: Add manual trigger
+    branches: ["main"]
+  workflow_dispatch:
+
 jobs:
-  build:
+  api:
+    name: Build and check API
     runs-on: ubuntu-latest
-  #Operations TO-DO: Replace or update steps to successfully trigger the workflow
+
     steps:
-    - name: Checkout code
+      - name: Checkout code
+        uses: actions/checkout@v4
 
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
 
-    - name: Setup .NET
+      - name: Restore dependencies
+        run: dotnet restore WWI.WebAPI.csproj
 
+      - name: Build API
+        run: dotnet build WWI.WebAPI.csproj --configuration Release --no-restore
 
-    - name: Restore dependencies
+      - name: Check code formatting
+        run: dotnet format WWI.WebAPI.csproj --verify-no-changes --no-restore
 
+      - name: Prepare API output
+        run: dotnet publish WWI.WebAPI.csproj --configuration Release --no-build --output api-output
 
-    - name: Build solution
+      - name: Upload API output
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-build
+          path: api-output/
+          if-no-files-found: error
 
+  frontend:
+    name: Build Angular frontend
+    runs-on: ubuntu-latest
 
-    - name: Check code formatting
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Upload frontend output
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/dist/
+          if-no-files-found: error
