@@ -1,0 +1,125 @@
+:host {
+  display: block;
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+h2 {
+  color: #004578;
+  margin-bottom: 10px;
+}
+
+p {
+  margin: 12px 0;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin: 24px 0;
+  padding: 24px;
+  background: white;
+  border: 1px solid #ccd6df;
+  border-radius: 8px;
+}
+
+legend {
+  color: #004578;
+  font-weight: bold;
+  padding: 0 8px;
+}
+
+label {
+  font-weight: bold;
+}
+
+input,
+select,
+button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  border-radius: 4px;
+}
+
+input,
+select {
+  border: 1px solid #8796a5;
+  background: white;
+}
+
+button {
+  grid-column: 2;
+  background: #004578;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+  button:hover {
+    background: #00345b;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  button:focus-visible {
+    outline: 3px solid #267ac0;
+    outline-offset: 2px;
+  }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th,
+td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #dce3e9;
+}
+
+th {
+  background: #004578;
+  color: white;
+}
+
+tbody tr:nth-child(even) {
+  background: #edf4fa;
+}
+
+th:last-child,
+td:last-child {
+  text-align: right;
+}
+
+[role="alert"] {
+  color: #a11919;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  fieldset {
+    grid-template-columns: 1fr;
+  }
+
+  button {
+    grid-column: 1;
+  }
+
+  th,
+  td {
+    padding: 8px;
+    overflow-wrap: anywhere;
+  }
+}

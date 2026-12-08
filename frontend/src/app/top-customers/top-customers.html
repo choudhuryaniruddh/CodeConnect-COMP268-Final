@@ -1,0 +1,81 @@
+<h2>Top Five Customers</h2>
+<p>
+  View a salesperson’s highest customer sales for a selected month.
+  Sales amounts exclude tax.
+</p>
+
+<form (ngSubmit)="loadCustomers()">
+  <fieldset [disabled]="loading()">
+    <legend>Report filters</legend>
+
+    <label for="salesperson">Salesperson ID</label>
+    <input id="salesperson"
+           name="salesperson"
+           type="number"
+           [(ngModel)]="salespersonId"
+           min="1"
+           step="1"
+           required>
+
+    <label for="year">Year</label>
+    <input id="year"
+           name="year"
+           type="number"
+           [(ngModel)]="year"
+           min="1"
+           max="9998"
+           step="1"
+           required>
+
+    <label for="month">Month</label>
+    <select id="month" name="month" [(ngModel)]="month">
+      <option [ngValue]="1">January</option>
+      <option [ngValue]="2">February</option>
+      <option [ngValue]="3">March</option>
+      <option [ngValue]="4">April</option>
+      <option [ngValue]="5">May</option>
+      <option [ngValue]="6">June</option>
+      <option [ngValue]="7">July</option>
+      <option [ngValue]="8">August</option>
+      <option [ngValue]="9">September</option>
+      <option [ngValue]="10">October</option>
+      <option [ngValue]="11">November</option>
+      <option [ngValue]="12">December</option>
+    </select>
+
+    <button type="submit">View Report</button>
+  </fieldset>
+</form>
+
+@if (loading()) {
+<p role="status">Loading report...</p>
+}
+
+@if (errorMessage()) {
+<p role="alert">{{ errorMessage() }}</p>
+}
+
+@if (searched() && customers().length === 0) {
+<p>No customer sales found.</p>
+}
+
+@if (customers().length > 0) {
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Customer ID</th>
+      <th scope="col">Customer Name</th>
+      <th scope="col">Sales Before Tax</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (customer of customers(); track customer.customerId) {
+    <tr>
+      <td>{{ customer.customerId }}</td>
+      <td>{{ customer.customerName }}</td>
+      <td>{{ customer.totalSales | number:'1.2-2' }}</td>
+    </tr>
+    }
+  </tbody>
+</table>
+}

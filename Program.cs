@@ -41,6 +41,17 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Allow our local Angular website to request API data.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
 app.UseSwagger();
@@ -53,6 +64,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("AngularFrontend");
 
 app.UseAuthorization();
 
@@ -68,10 +81,9 @@ app.MapGet("/dbtest", async (WideWorldContext db) =>
         return Results.Ok(new { Database = "Connected" });
     }
     catch (Exception ex)
-    { 
+    {
         return Results.Problem("Database connection failed: " + ex.Message);
     }
 });
 
 app.Run();
-
